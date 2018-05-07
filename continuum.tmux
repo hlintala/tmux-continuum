@@ -27,6 +27,11 @@ another_tmux_server_running() {
 	fi
 }
 
+is_allowed_on_server() {
+	local allow_on_many_servers=$(get_tmux_option "$allow_on_many_servers_option" "$allow_on_many_servers_default")
+	[ "$allow_on_many_servers" = "on" ] || ! another_tmux_server_running
+}
+
 delay_saving_environment_on_first_plugin_load() {
 	if [ -z "$(get_tmux_option "$last_auto_save_option" "")" ]; then
 		# last save option not set, this is first time plugin load
@@ -70,7 +75,7 @@ main() {
 		# Advanced edge case handling: start auto-saving only if this is the
 		# only tmux server. We don't want saved files from more environments to
 		# overwrite each other.
-		if ! another_tmux_server_running; then
+		if is_allowed_on_server; then
 			# give user a chance to restore previously saved session
 			delay_saving_environment_on_first_plugin_load
 			add_resurrect_save_interpolation

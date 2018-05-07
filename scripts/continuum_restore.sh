@@ -10,6 +10,11 @@ auto_restore_enabled() {
 	[ "$auto_restore_value" == "on" ] && [ ! -f "$auto_restore_halt_file" ]
 }
 
+is_allowed_on_server() {
+	local allow_on_many_servers=$(get_tmux_option "$allow_on_many_servers_option" "$allow_on_many_servers_default")
+	[ "$allow_on_many_servers" = "on" ] || ! another_tmux_server_running_on_startup
+}
+
 fetch_and_run_tmux_resurrect_restore_script() {
 	# give tmux some time to start and source all the plugins
 	sleep 1
@@ -22,7 +27,7 @@ fetch_and_run_tmux_resurrect_restore_script() {
 main() {
 	# Advanced edge case handling: auto restore only if this is the only tmux
 	# server. If another tmux server exists, it is assumed auto-restore is not wanted.
-	if auto_restore_enabled && ! another_tmux_server_running_on_startup; then
+	if auto_restore_enabled && is_allowed_on_server; then
 		fetch_and_run_tmux_resurrect_restore_script
 	fi
 }

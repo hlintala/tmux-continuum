@@ -41,3 +41,6 @@ systemd_unit_file_path="$HOME/.config/systemd/user/${systemd_service_name}"
 
 systemd_tmux_server_start_cmd_option="@continuum-systemd-start-cmd"
 systemd_tmux_server_start_cmd_default="new-session -d"
+
+allow_on_many_servers_option="@continuum-allow-on-many-servers"
+allow_on_many_servers_default="off"
