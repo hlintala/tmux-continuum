@@ -58,10 +58,11 @@ acquire_lock() {
 	local lock_generation=$((`date +%s` / 100))
 	local lockdir1="${lockdir_prefix}${lock_generation}"
 	local lockdir2="${lockdir_prefix}$(($lock_generation + 1))"
+	local sleep_time=$(($(get_tmux_option status-interval) - 5))
 	if mkdir "$lockdir1"; then
 		trap "rmdir "$lockdir1"" EXIT
 		if mkdir "$lockdir2"; then
-			trap "rmdir "$lockdir1" "$lockdir2"" EXIT
+			trap "sleep $sleep_time; rmdir "$lockdir1" "$lockdir2"" EXIT
 			return 0
 		fi
 	fi
@@ -69,7 +70,7 @@ acquire_lock() {
 }
 
 main() {
-	if supported_tmux_version_ok && auto_save_not_disabled && enough_time_since_last_run_passed && acquire_lock; then
+	if acquire_lock && supported_tmux_version_ok && auto_save_not_disabled && enough_time_since_last_run_passed; then
 		fetch_and_run_tmux_resurrect_save_script
 	fi
 }
