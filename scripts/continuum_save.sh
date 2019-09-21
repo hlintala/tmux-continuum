@@ -34,10 +34,26 @@ fetch_and_run_tmux_resurrect_save_script() {
 	fi
 }
 
+get_lockdir_prefix() {
+	local lockdir_root="$(get_tmux_option "$lockdir_root_option" "$lockdir_root_default")"
+	local lockdir_prefix="tmux-continuum-$(current_tmux_server_pid)-lock-"
+
+	if [ ! -d "$lockdir_root" ]; then
+		mkdir -p "$lockdir_root" &> /dev/null
+	fi
+
+	if [ $? -eq 0 ] && [ -w $lockdir_root ]; then
+		echo "$lockdir_root/$lockdir_prefix"
+		return
+	fi
+
+	echo "$lockdir_root_default/$lockdir_prefix"
+}
+
 acquire_lock() {
 	# Sometimes tmux starts multiple saves in parallel. We want only one
 	# save to be running, otherwise we can get corrupted saved state.
-	local lockdir_prefix="/tmp/tmux-continuum-$(current_tmux_server_pid)-lock-"
+	local lockdir_prefix="$(get_lockdir_prefix)"
 	# The following implements a lock that auto-expires after 100...200s.
 	local lock_generation=$((`date +%s` / 100))
 	local lockdir1="${lockdir_prefix}${lock_generation}"

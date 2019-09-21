@@ -41,3 +41,6 @@ systemd_unit_file_path="$HOME/.config/systemd/user/${systemd_service_name}"
 
 systemd_tmux_server_start_cmd_option="@continuum-systemd-start-cmd"
 systemd_tmux_server_start_cmd_default="new-session -d"
+
+lockdir_root_option="@continuum-lockdir-root"
+lockdir_root_default="/tmp"
